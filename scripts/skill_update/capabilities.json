@@ -1,0 +1,729 @@
+{
+  "command": "tool schema",
+  "success": true,
+  "data": {
+    "cli": "skill-update",
+    "package": "scripts/skill_update",
+    "version": "0.1.0",
+    "source": "仓库维护的静态能力描述，与入口一起维护",
+    "coverage": "列出全部子命令和参数；每项参数的含义以 skill-update <命令> --help 为准",
+    "invocation": "params_schema 描述 CLI 参数；调用时按 argv_example 传入命令行，不接受 JSON 请求体。全局选项 --repo、--registry、--home、--entry-root、--offline、--json、--output、--quiet 可以放在子命令之前。",
+    "exit_codes": {
+      "0": "成功",
+      "1": "运行了但有错误，或校验没通过",
+      "2": "用法错误，或登记文件有问题",
+      "3": "被安全检查拒绝，什么都没改"
+    },
+    "tools": [
+      {
+        "name": "tool",
+        "description": "输出这份能力描述（JSON）；不需要仓库、状态目录和网络",
+        "executor": "local-cli",
+        "mutating": false,
+        "side_effects": "无",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "固定写 schema",
+              "cli_flag": "positional",
+              "enum": [
+                "schema"
+              ]
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "tool",
+          "schema"
+        ]
+      },
+      {
+        "name": "check",
+        "description": "取上游，对比仓库副本与本机入口，报告有没有更新；不修改任何技能目录",
+        "executor": "local-cli",
+        "mutating": false,
+        "side_effects": "联网取上游（或用状态目录里的缓存）；写状态目录的缓存和日志",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "description": "技能名；默认全部登记的技能。取值见 registry.json 的 name",
+              "cli_flag": "positional",
+              "items": {
+                "type": "string"
+              }
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "check"
+        ]
+      },
+      {
+        "name": "candidate",
+        "description": "以最新发布为上游做三方合并，生成保留本地调整的候选和差异报告，放在状态目录",
+        "executor": "local-cli",
+        "mutating": true,
+        "side_effects": "写状态目录的 staging/、缓存和日志；不安装",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "技能名，见 registry.json 的 name",
+              "cli_flag": "positional"
+            },
+            "ref": {
+              "type": "string",
+              "description": "用这个 tag、分支或提交，而不是最新发布",
+              "cli_flag": "--ref"
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "candidate",
+          "answer-me-with-html",
+          "--json"
+        ]
+      },
+      {
+        "name": "resolve",
+        "description": "按选择处理候选里的冲突、替换文件，或确认没保住的本地改动可以不要",
+        "executor": "local-cli",
+        "mutating": true,
+        "side_effects": "写状态目录里的候选目录",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "candidate": {
+              "type": "string",
+              "description": "候选 ID，或候选目录的路径",
+              "cli_flag": "positional"
+            },
+            "side": {
+              "type": "array",
+              "description": "冲突采用哪一侧，写成 cN=ours 或 cN=theirs；没提到的冲突留着",
+              "cli_flag": "--side",
+              "items": {
+                "type": "string",
+                "pattern": "^c[0-9]+=(ours|theirs)$"
+              }
+            },
+            "take_suggested": {
+              "type": "boolean",
+              "description": "凡是工具给了建议的冲突都按建议处理",
+              "cli_flag": "--take-suggested",
+              "default": false
+            },
+            "replace": {
+              "type": "array",
+              "description": "用人工合并或修改好的文件替换候选里的这个文件，写成 路径=文件",
+              "cli_flag": "--replace",
+              "items": {
+                "type": "string"
+              }
+            },
+            "accept_loss": {
+              "type": "array",
+              "description": "确认这个文件里没保住的本地改动可以不要",
+              "cli_flag": "--accept-loss",
+              "items": {
+                "type": "string"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "description": "处理依据，写进记录；--replace 和 --accept-loss 必填",
+              "cli_flag": "--reason"
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "candidate"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "resolve",
+          "<候选ID>",
+          "--take-suggested"
+        ]
+      },
+      {
+        "name": "verify",
+        "description": "用技能自带的 CLI 在临时目录渲染样例，检查页面里没有署名和 generator meta",
+        "executor": "local-cli",
+        "mutating": true,
+        "side_effects": "运行技能自带的 CLI（需要 node）；目录是候选的 files 时把结果记进候选的 manifest",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "技能名，见 registry.json 的 name",
+              "cli_flag": "positional"
+            },
+            "dir": {
+              "type": "string",
+              "description": "用这个目录里的技能，例如 <候选目录>/files；默认仓库副本",
+              "cli_flag": "--dir"
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "verify",
+          "answer-me-with-html",
+          "--dir",
+          "<候选目录>/files"
+        ]
+      },
+      {
+        "name": "install",
+        "description": "把处理好的候选装进指定目录：先备份并校验，再一步换入；需要 owner 明确授权",
+        "executor": "local-cli",
+        "mutating": true,
+        "side_effects": "写目标目录、状态目录的 backups/ 和日志；目标是仓库副本时还改 registry.json 的基线",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "candidate": {
+              "type": "string",
+              "description": "候选 ID，或候选目录的路径",
+              "cli_flag": "positional"
+            },
+            "target": {
+              "type": "string",
+              "description": "要更新的已有目录，必须是候选生成时记录过的副本",
+              "cli_flag": "--target"
+            },
+            "authorized_by": {
+              "type": "string",
+              "description": "授权安装的人；这一项就是授权记录",
+              "cli_flag": "--authorized-by"
+            },
+            "confirm": {
+              "type": "string",
+              "description": "再写一遍候选 ID，表示已经审阅过并同意安装",
+              "cli_flag": "--confirm"
+            },
+            "accept_license_change": {
+              "type": "boolean",
+              "description": "上游改动了许可证内容，已看过并接受",
+              "cli_flag": "--accept-license-change",
+              "default": false
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "candidate",
+            "target",
+            "authorized_by",
+            "confirm"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "install",
+          "<候选ID>",
+          "--target",
+          "<目录>",
+          "--authorized-by",
+          "<授权人>",
+          "--confirm",
+          "<候选ID>"
+        ]
+      },
+      {
+        "name": "rollback",
+        "description": "把指定目录恢复到某次安装之前；需要授权",
+        "executor": "local-cli",
+        "mutating": true,
+        "side_effects": "写目标目录、状态目录的 backups/ 和日志；安装进的是仓库副本时还恢复 registry.json 的基线",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "description": "要恢复的目录",
+              "cli_flag": "--target"
+            },
+            "install_id": {
+              "type": "string",
+              "description": "安装 ID；默认这个目录最近一次安装",
+              "cli_flag": "--install-id"
+            },
+            "authorized_by": {
+              "type": "string",
+              "description": "授权回滚的人",
+              "cli_flag": "--authorized-by"
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "target",
+            "authorized_by"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "rollback",
+          "--target",
+          "<目录>",
+          "--authorized-by",
+          "<授权人>"
+        ]
+      },
+      {
+        "name": "pin",
+        "description": "登记或更新基线，即仓库副本来源的那份上游内容",
+        "executor": "local-cli",
+        "mutating": true,
+        "side_effects": "写仓库里的 registry.json 和（http 上游）baselines/；联网或用缓存",
+        "params_schema": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "description": "技能名；默认全部登记的技能。取值见 registry.json 的 name",
+              "cli_flag": "positional",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ref": {
+              "type": "string",
+              "description": "git 上游：基线对应的 tag 或提交",
+              "cli_flag": "--ref"
+            },
+            "snapshot": {
+              "type": "array",
+              "description": "http 上游：上游文件 PATH 当时的正文保存在 FILE，写成 PATH=FILE",
+              "cli_flag": "--snapshot",
+              "items": {
+                "type": "string"
+              }
+            },
+            "repo": {
+              "type": "string",
+              "description": "技能所在的仓库；默认是入口脚本所在的仓库，或环境变量 SKILL_UPDATE_REPO",
+              "cli_flag": "--repo"
+            },
+            "registry": {
+              "type": "string",
+              "description": "登记文件；默认 <仓库>/scripts/skill_update/registry.json",
+              "cli_flag": "--registry"
+            },
+            "home": {
+              "type": "string",
+              "description": "缓存、候选、备份和日志的目录；默认 ${XDG_STATE_HOME:-$HOME/.local/state}/skill-update，或环境变量 SKILL_UPDATE_HOME",
+              "cli_flag": "--home"
+            },
+            "entry_root": {
+              "type": "array",
+              "description": "额外的本机入口目录，可重复",
+              "cli_flag": "--entry-root",
+              "items": {
+                "type": "string"
+              }
+            },
+            "offline": {
+              "type": "boolean",
+              "description": "不联网，只用缓存",
+              "cli_flag": "--offline",
+              "default": false
+            },
+            "json": {
+              "type": "boolean",
+              "description": "标准输出只输出一个 JSON 对象",
+              "cli_flag": "--json",
+              "default": false
+            },
+            "output": {
+              "type": "string",
+              "description": "输出格式；json 与 --json 相同",
+              "cli_flag": "--output",
+              "enum": [
+                "json"
+              ]
+            },
+            "quiet": {
+              "type": "boolean",
+              "description": "不输出进度信息",
+              "cli_flag": "--quiet",
+              "default": false
+            }
+          },
+          "required": [
+            "names"
+          ],
+          "additionalProperties": false
+        },
+        "argv_example": [
+          "pin",
+          "answer-me-with-html",
+          "--ref",
+          "v0.6.1"
+        ]
+      }
+    ]
+  },
+  "errors": [],
+  "warnings": []
+}
