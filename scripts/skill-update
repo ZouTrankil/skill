@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""skill-update: 让仓库里的外部技能安全地跟上上游。说明见 scripts/skill_update/README.md。"""
+
+import sys
+from pathlib import Path
+
+if __name__ == "__main__":
+    if sys.version_info < (3, 9):
+        sys.exit("需要 Python 3.9 或更新版本")
+    sys.dont_write_bytecode = True  # keep the repository free of __pycache__
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from skill_update.cli import main
+    sys.exit(main())
