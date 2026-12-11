@@ -386,7 +386,7 @@ class Sandbox:
             fixed = self.root / "cli-fixed.mjs"
             fixed.write_text(CLI_PLAIN, encoding="utf-8")
             self.resolve(view["candidate_id"], "--replace", f"scripts/cli.mjs={fixed}", "--reason", "no generator meta")
-            verified = self.run("verify", name, "--dir", str(self.latest_candidate(name) / "files"))
+            verified = self.run("verify", name, "--dir", str(Path(view["root"]) / "files"))
             assert verified.code == 0, verified
         return self.resolve(view["candidate_id"]).data
 

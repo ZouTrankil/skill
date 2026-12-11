@@ -56,6 +56,7 @@ class RealUpstreamTests(unittest.TestCase):
         for name, skill in skills.items():
             self.assertIn(skill["status"], ("update_available", "up_to_date"), name)
             self.assertTrue(skill["upstream"]["latest_release"], name)
+            self.assertEqual(skill["warnings"], [], name)
         self.assertEqual(subprocess.run(["git", "status", "--porcelain"], cwd=str(self.repo), stdout=subprocess.PIPE).stdout,
                          self.status)
         (self.work / "check.json").write_text(result.out, encoding="utf-8")

@@ -27,18 +27,23 @@
         "sample": "samples/answer-me-with-html.md"
       },
       "baseline": {
-        "ref": "912bad4cb7ccdb3729262bf885f5280b3da941ee",
-        "commit": "912bad4cb7ccdb3729262bf885f5280b3da941ee",
+        "ref": "v0.6.4",
+        "commit": "4ad397361bcb59b0791b84783ed99ef91d4b2f07",
         "files": {
           "SKILL.md": {
             "mode": "100644",
-            "sha256": "2464a5ed684ca3e01efa47a25ffd51bd76b2038833e9c3868aafa52a4bf36607",
-            "git_blob": "aa0eef673b486868604e93a193ecd77887231e0a"
+            "sha256": "db90d3957fe19aebfc7a3ff86a52366a52d10a39e070f6d774bc57ff5767dd4a",
+            "git_blob": "6a26d9bb98d08fb754e9008a85a0d7cb9bd40a7c"
           },
           "licenses/OFL-Bangers.txt": {
             "mode": "100644",
             "sha256": "09ef36fcae68a2ba21cc319fd44c09ba40f43163076bcafc14fdfe4cc033e7a2",
             "git_blob": "4db15c822a57083086037bc9c84d1f4fe4eef8f1"
+          },
+          "references/codebase.md": {
+            "mode": "100644",
+            "sha256": "73cf0cae118a2bdb7e109b058e2d96761fa6a8c99d6d7215b7811666c23b93cf",
+            "git_blob": "3789ed49f22fca7ce23a2c0321821f868e4ba0da"
           },
           "references/settings.md": {
             "mode": "100644",
@@ -52,8 +57,8 @@
           },
           "scripts/am.mjs": {
             "mode": "100755",
-            "sha256": "58a445daa6a1b4b1bc0732d915b0d6f972b48b485a18e860c7a5b2dc3094ebae",
-            "git_blob": "f75f3b66a58670ca83a80c0d3e38246ed1af619f"
+            "sha256": "44e4610c22917cfd760e35619c394726b69e57881a3f211c2797cb973e41fa88",
+            "git_blob": "7c1cc82fde33ab3a0caf1b439e73256fd6978209"
           }
         }
       }
@@ -84,12 +89,12 @@
         }
       ],
       "baseline": {
-        "ref": "pinned",
-        "snapshot": "baselines/aihot/5b982ba449597389",
+        "ref": "2.0.0",
+        "snapshot": "baselines/aihot/beb0863598acc7b0",
         "files": {
           "SKILL.md": {
             "mode": "100644",
-            "sha256": "1fe3b86de1309617713c4b205b6dbaef0fe2cf28cb61cfb9f4c9b4accae521a1"
+            "sha256": "815a150345a8f4dbda8d5235ab5be9901fd2b032d3955dddc1253ce9705f9d6e"
           }
         }
       }

@@ -173,8 +173,10 @@ class GitUpstream:
     def _fetch_blobs(self, missing: list) -> None:
         if self.offline:
             raise UpstreamUnavailable(f"{self.name}: 上游有 {len(missing)} 个文件的内容不在缓存里，离线模式取不到")
-        fetched = self._git("fetch", "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
-                            "--filter=blob:none", "--stdin", stdin="\n".join(missing).encode(),
+        # With missing promisor blobs, negotiation may traverse unavailable objects.
+        # Request the exact blobs without negotiation or the clone's blob:none filter.
+        fetched = self._git("-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
+                            "--no-filter", "origin", "--stdin", stdin=("\n".join(missing) + "\n").encode(),
                             check=False, timeout=NETWORK_TIMEOUT)
         if fetched.returncode:
             raise UpstreamUnavailable(f"{self.name}: 上游有 {len(missing)} 个文件的内容不在缓存里，联网取回失败: "

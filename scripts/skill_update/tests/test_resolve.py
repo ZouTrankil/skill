@@ -3,6 +3,7 @@
 import json
 import os
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from . import harness
@@ -51,7 +52,9 @@ class ResolveTests(unittest.TestCase):
         (self.box.repo / harness.DEMO_DIR / "LICENSE").write_text(harness.LICENSE.replace("Copyright (c) 2026 test\n\n", ""),
                                                                    encoding="utf-8")
         self.box.declare("demo", {"files": ["LICENSE"], "summary": "no copyright line"})
-        view = self.box.ready()
+        # 同秒创建的候选不能靠随机后缀排序来选取。
+        with mock.patch.object(self.box, "latest_candidate", side_effect=AssertionError("不能按名称猜候选")):
+            view = self.box.ready()
         declared = {tuple(item["files"]): item["status"] for item in view["adjustments"]["declared"]}
         self.assertEqual(declared, {("SKILL.md",): "kept", ("scripts/moved.txt",): "absorbed", ("LICENSE",): "kept"})
         removed = view["adjustments"]["files"]["LICENSE"]
