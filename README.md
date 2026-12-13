@@ -2,6 +2,17 @@
 
 这里收录可复用的 AI 技能包和命令行工具。技能使用通用的 `SKILL.md` 格式。 新增与维护方式见 [技能与 CLI 规范](./docs/技能与CLI规范.md)。
 
+## 三台个人节点：直接使用本机 Codex 技能
+
+当前只支持本机 Codex。MacBook Air、Mac Studio、Ubuntu 都从各自已有的 `skill` checkout 读取技能；不使用 npm 技能管理器或发布包，也不在运行任务时临时安装。源码和索引由 Git 维护，机器上只按需接入。
+
+- 用户级通用技能：在执行 Codex 的用户下，把 `~/.agents/skills/<技能名>` 链接到本机仓库中含 `SKILL.md` 的技能目录。不要链接整个仓库；已有的同名链接或独立副本先核对，不覆盖、不重复启用。
+- 项目专用技能留在项目的 `.agents/skills/`；项目类共用技能从本仓库的 `library/project-types/` 按需链接。项目的 `AGENTS.md` 可说明使用规则，但不代替发现入口。
+- `SKILL.md` 的 `description` 写清何时使用或不使用；Codex 可按任务匹配，也可用 `$技能名` 明确调用。技能可见不代表关联 CLI、MCP、凭据或授权已就绪。
+- 三台的 `node/*` 是工作分支。软链接读取当下的工作目录，不锁定版本；切分支或本地修改都会影响技能内容。只手动更新，先核对本地改动。个人和公司节点、账号及凭据不混用。
+
+验收先确认软链接目标和 `SKILL.md`，再在另一个项目的新 Codex 会话确认技能可发现。涉及 CLI 或外部服务的真实执行需另行验证。发现目录与调用规则见 [Codex 官方文档](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)。
+
 ## 命令行工具
 
 独立命令行工具的来源、安装入口和本机状态见 [CLI 账本](./CLI账本.md)。本仓库维护 [Unity CLI](./cli/unitycli/README.zh.md) 项目分支，并提供 [ast-grep](./cli/ast-grep/ast-grep) 和 [MarkItDown](./cli/markitdown/markitdown) 的 `uvx` 命令入口，支持 `tool schema` 输出常用能力 JSON。
